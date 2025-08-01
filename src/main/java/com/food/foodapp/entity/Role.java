@@ -2,5 +2,6 @@ package com.food.foodapp.entity;
 
 public enum Role {
     USER,
-    ADMIN
+    ADMIN,
+    Restaurant_admin
 }
