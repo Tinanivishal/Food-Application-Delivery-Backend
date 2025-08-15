@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: restaurant-api
+  namespace: foodapp
+  labels:
+    app: apis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: apis
+  template:
+    metadata:
+      labels:
+        app: apis
+    spec:
+      containers:
+        - name: restaurant-api-container
+          image: vishaltinani/restaurant-api:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_APPLICATION_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: foodapp-config
+                  key: SPRING_APPLICATION_NAME
+            - name: SPRING_DATASOURCE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: foodapp-config
+                  key: DB_URL
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                configMapKeyRef:
+                  name: foodapp-config
+                  key: DB_USERNAME
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: foodapp-secret
+                  key: DB_PASSWORD
+            - name: SPRING_DATASOURCE_DRIVER_CLASS_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: foodapp-config
+                  key: DB_DRIVER
+            - name: SPRING_JPA_HIBERNATE_DDL_AUTO
+              valueFrom:
+                configMapKeyRef:
+                  name: foodapp-config
+                  key: JPA_DDL
+            - name: SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT
+              valueFrom:
+                configMapKeyRef:
+                  name: foodapp-config
+                  key: JPA_DIALECT
+            - name: SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL
+              valueFrom:
+                configMapKeyRef:
+                  name: foodapp-config
+                  key: FORMAT_SQL
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: foodapp-secret
+                  key: JWT_SECRET
