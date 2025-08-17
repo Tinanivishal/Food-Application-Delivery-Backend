@@ -2,6 +2,8 @@ package com.food.foodapp.dto;
 
 
 
+import com.food.foodapp.entity.Role;
+
 import java.time.LocalTime;
 import java.util.List;
 
@@ -150,9 +152,18 @@ public class RestaurantDTO {
     private LocalTime closingTime;
     private boolean isOpen;
 
+    public Role getRole() {
+        return role;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
+    }
+
     private String imageUrl;
     private Double rating;
     private Integer totalReviews;
 
     private List<MenuItemDTO> menuItems;
+    private Role role;
 }

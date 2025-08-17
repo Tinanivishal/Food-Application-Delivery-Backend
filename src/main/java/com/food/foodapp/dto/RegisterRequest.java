@@ -1,9 +1,20 @@
 package com.food.foodapp.dto;
 
+import com.food.foodapp.entity.Role;
+
 public class RegisterRequest {
     private String username;
     private String email;
     private String password;
+    private Role role;
+
+    public Role getRole() {
+        return role;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
+    }
 
     // Getters and Setters
     public String getUsername() { return username; }

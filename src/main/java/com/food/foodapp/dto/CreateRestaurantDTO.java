@@ -1,19 +1,31 @@
 package com.food.foodapp.dto;
 
+import com.food.foodapp.entity.Role;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+
 import java.time.LocalTime;
 
 public class CreateRestaurantDTO {
-    private String name;
+    private String restaurantName;
+
     private String description;
     private String address;
 
-    public String getName() {
-        return name;
+    public String getRestaurantName() {
+        return restaurantName;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setRestaurantName(String restaurantName) {
+        this.restaurantName = restaurantName;
     }
+//    public String getRestaurant_name() {
+//        return restaurant_name;
+//    }
+//
+//    public void setRestaurant_name(String restaurant_name) {
+//        this.restaurant_name = restaurant_name;
+//    }
 
     public String getDescription() {
         return description;

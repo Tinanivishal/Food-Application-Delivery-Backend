@@ -1,13 +1,14 @@
 package com.food.foodapp.dto;
 
+import com.food.foodapp.entity.Role;
+import lombok.Data;
+
+@Data
 public class AuthRequest {
     private String username;
     private String password;
+    private Role role;
 
-    // Getters and Setters
-    public String getUsername() { return username; }
-    public void setUsername(String username) { this.username = username; }
 
-    public String getPassword() { return password; }
-    public void setPassword(String password) { this.password = password; }
+
 }

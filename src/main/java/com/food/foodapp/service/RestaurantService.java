@@ -32,15 +32,16 @@ public class RestaurantService {
 
     public String register(CreateRestaurantDTO dto){
         Restaurant restaurant = new Restaurant();
-        restaurant.setName(dto.getName());
-        restaurant.setDescription(dto.getDescription());
-        restaurant.setAddress(dto.getAddress());
-        restaurant.setCity(dto.getCity());
-        restaurant.setState(dto.getState());
-        restaurant.setZipCode(dto.getZipCode());
-        restaurant.setPhone(dto.getPhone());
-        restaurant.setEmail(dto.getEmail());
-        restaurant.setImageUrl(dto.getImageUrl());
+//        restaurant.setRestaurantName(dto.getRestaurantName());
+//        restaurant.setDescription(dto.getDescription());
+//        restaurant.setAddress(dto.getAddress());
+////        restaurant.setCity(dto.getCity());
+////        restaurant.setState(dto.getState());
+////        restaurant.setZipCode(dto.getZipCode());
+//        restaurant.setPhone(dto.getPhone());
+//        restaurant.setEmail(dto.getEmail());
+//        restaurant.setImageUrl(dto.getImageUrl());
+
 
         // Manually set LocalTime fields
         restaurant.setOpeningTime(LocalTime.of(
@@ -110,7 +111,7 @@ public class RestaurantService {
             dto.setName(item.getName());
             dto.setDescription(item.getDescription());
             dto.setPrice(item.getPrice());
-            dto.setRestaurantName(item.getRestaurant().getName());
+            dto.setRestaurantName(item.getRestaurant().getRestaurantName());
             dto.setRestaurantImage(item.getRestaurant().getImageUrl());
             return dto;
         }).collect(Collectors.toList());

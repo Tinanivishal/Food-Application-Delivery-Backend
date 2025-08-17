@@ -1,70 +1,91 @@
-package com.food.foodapp.config;
+    package com.food.foodapp.config;
 
 
-import com.food.foodapp.security.JWTService;
-import com.food.foodapp.service.UserDetailsServiceImpl;
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
-import org.springframework.stereotype.Component;
-import org.springframework.web.filter.OncePerRequestFilter;
+    import com.food.foodapp.security.JWTService;
+    import com.food.foodapp.service.UserDetailsServiceImpl;
+    import jakarta.servlet.FilterChain;
+    import jakarta.servlet.ServletException;
+    import jakarta.servlet.http.HttpServletRequest;
+    import jakarta.servlet.http.HttpServletResponse;
+    import org.slf4j.LoggerFactory;
+    import org.springframework.beans.factory.annotation.Autowired;
+    import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+    import org.springframework.security.core.context.SecurityContextHolder;
+    import org.springframework.security.core.userdetails.UserDetails;
+    import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
+    import org.springframework.stereotype.Component;
+    import org.springframework.web.filter.OncePerRequestFilter;
 
-import java.io.IOException;
+    import java.io.IOException;
+    import java.util.logging.Logger;
 
-@Component
-public class JwtAuthFilter extends OncePerRequestFilter {
+    @Component
+    public class JwtAuthFilter extends OncePerRequestFilter {
 
-    @Autowired
-    private com.food.foodapp.security.JWTService jwtService;
+        @Autowired
+        private JWTService jwtService;
 
-    @Autowired
-    private UserDetailsServiceImpl userDetailsService;
+        @Autowired
+        private UserDetailsServiceImpl userDetailsService;
 
-    @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) {
-        String path = request.getRequestURI();
-        return path.startsWith("/api/restaurant/");
-    }
+        @Override
+        protected void doFilterInternal(HttpServletRequest request,
+                                        HttpServletResponse response,
+                                        FilterChain filterChain)
+                throws ServletException, IOException {
 
-    @Override
-    protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain filterChain)
-            throws ServletException, IOException {
+            System.out.println("=== JWT FILTER START ===");
+            System.out.println("Request URI: " + request.getRequestURI());
 
-        final String authHeader = request.getHeader("Authorization");
-        final String jwt;
-        final String username;
+            try {
+                String authHeader = request.getHeader("Authorization");
+                System.out.println("Auth Header: " + authHeader);
 
-        // Check if Authorization header contains Bearer token
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            filterChain.doFilter(request, response);
-            return;
-        }
+                if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+                    System.out.println("No Bearer token found");
+                    filterChain.doFilter(request, response);
+                    return;
+                }
 
-        jwt = authHeader.substring(7);
-        username = jwtService.extractUsername(jwt); // method should parse token and get username
+                String jwt = authHeader.substring(7);
+                System.out.println("JWT Token: " + jwt);
 
-        if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+                String username = jwtService.extractUsername(jwt);
+                System.out.println("Extracted Username: " + username);
 
-            if (jwtService.isTokenValid(jwt, userDetails)) {
-                UsernamePasswordAuthenticationToken authToken =
-                        new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                    System.out.println("Loading user details...");
+                    UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+                    System.out.println("User details loaded: " + userDetails.getUsername());
 
-                authToken.setDetails(
-                        new WebAuthenticationDetailsSource().buildDetails(request));
+                    if (jwtService.isTokenValid(jwt, userDetails)) {
+                        System.out.println("Token is valid");
 
-                SecurityContextHolder.getContext().setAuthentication(authToken);
+                        UsernamePasswordAuthenticationToken authToken =
+                                new UsernamePasswordAuthenticationToken(
+                                        userDetails,
+                                        null,
+                                        userDetails.getAuthorities());
+
+                        authToken.setDetails(
+                                new WebAuthenticationDetailsSource().buildDetails(request));
+
+                        SecurityContextHolder.getContext().setAuthentication(authToken);
+                        System.out.println("Authentication set successfully");
+                    } else {
+                        System.out.println("Token validation failed");
+                        response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid token");
+                        return;
+                    }
+                }
+            } catch (Exception e) {
+                System.err.println("JWT Processing Error: " + e.getMessage());
+                e.printStackTrace();
+                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Authentication failed");
+                return;
             }
-        }
 
-        filterChain.doFilter(request, response);
+            System.out.println("=== JWT FILTER END ===");
+            filterChain.doFilter(request, response);
+        }
     }
-}

@@ -47,7 +47,7 @@ public class RestaurantController {
         return restaurantService.getCategories();
     }
 
-// Call it like: GET /menu-items/by-category/Starters
+
 
 
 
